@@ -1,0 +1,36 @@
+{
+  "name": "@mastra-voice/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/app.ts",
+  "types": "./src/app.ts",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc",
+    "check-types": "tsc --noEmit",
+    "lint": "echo \"no lint configured\" && exit 0"
+  },
+  "dependencies": {
+    "hono": "catalog:",
+    "@hono/node-server": "catalog:",
+    "@hono/node-ws": "catalog:",
+    "@hono/zod-validator": "catalog:",
+    "zod": "catalog:",
+    "@mastra/core": "catalog:",
+    "@mastra/voice-openai": "catalog:",
+    "@mastra/voice-openai-realtime": "catalog:",
+    "ai": "catalog:",
+    "@ai-sdk/openai": "catalog:"
+  },
+  "devDependencies": {
+    "@mastra-voice/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}
