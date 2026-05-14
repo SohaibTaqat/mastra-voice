@@ -45,9 +45,13 @@ export function createRealtimeHandler() {
 
       const sendEvent = (event: WSEvent) => safeSend(JSON.stringify(event))
 
-      voice.on('speaker', (payload: unknown) => {
+      // 'speaking' emits per-chunk audio: { audio: Buffer (PCM16 LE 24kHz), response_id }
+      voice.on('speaking', (payload: unknown) => {
         const bytes = extractAudioBytes(payload)
-        if (bytes) safeSend(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)
+        if (!bytes || bytes.byteLength === 0) return
+        const copy = new ArrayBuffer(bytes.byteLength)
+        new Uint8Array(copy).set(bytes)
+        safeSend(copy)
       })
 
       voice.on('writing', (payload: unknown) => {
@@ -147,13 +151,19 @@ export function createRealtimeHandler() {
 function extractAudioBytes(payload: unknown): Uint8Array | null {
   if (!payload) return null
 
+  // direct buffer / typed array
+  if (Buffer.isBuffer(payload)) return new Uint8Array(payload.buffer, payload.byteOffset, payload.byteLength)
   if (payload instanceof Uint8Array) return payload
   if (payload instanceof ArrayBuffer) return new Uint8Array(payload)
   if (payload instanceof Int16Array) {
     return new Uint8Array(payload.buffer, payload.byteOffset, payload.byteLength)
   }
 
+  // { audio: ... } shape (current package: audio is a Node Buffer)
   const obj = payload as { audio?: unknown }
+  if (Buffer.isBuffer(obj.audio)) {
+    return new Uint8Array(obj.audio.buffer, obj.audio.byteOffset, obj.audio.byteLength)
+  }
   if (obj.audio instanceof Int16Array) {
     return new Uint8Array(obj.audio.buffer, obj.audio.byteOffset, obj.audio.byteLength)
   }
